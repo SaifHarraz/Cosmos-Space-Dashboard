@@ -28,12 +28,11 @@ function activateTab(target) {
   });
 
   if (target === "today-in-space") {
-    // Only fetching if there is no image (preventing refetch on every tab switch)
+    
     const imgEl = document.getElementById("apod-image");
     if (imgEl && imgEl.src.includes("placeholder")) {
       fetchAPOD();
     } else if (!document.getElementById("apod-image-container")) {
-        // Fallback for new HTML component structure
         fetchAPOD();
     }
   }
