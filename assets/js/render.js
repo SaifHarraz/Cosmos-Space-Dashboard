@@ -260,131 +260,291 @@ function buildPlanetsUI(planets) {
   });
 }
 
+
 function updatePlanetDetail(planet) {
-  const key = planet.englishName ? planet.englishName.toLowerCase() : "";
+  const key = planet.englishName?.toLowerCase() || "";
   const ui = uiMapping[key] || { type: "Planet" };
-  
-  let dist = "N/A";
+
+  let distance = "N/A";
   if (planet.semimajorAxis) {
-     const million = planet.semimajorAxis / 1e6;
-     dist = million >= 1 ? `${million.toFixed(1)}M km` : `${planet.semimajorAxis.toLocaleString()} km`;
+    const distanceInMillions = planet.semimajorAxis / 1e6;
+    distance =
+      distanceInMillions >= 1
+        ? `${distanceInMillions.toFixed(1)}M km`
+        : `${planet.semimajorAxis.toLocaleString()} km`;
   }
-  
-  let radius = planet.meanRadius ? `${planet.meanRadius.toLocaleString()} km` : "N/A";
-  let mass = planet.mass ? `${planet.mass.massValue.toFixed(2)} × 10^${planet.mass.massExponent} kg` : "N/A";
-  let density = planet.density ? `${planet.density} g/cm³` : "N/A";
-  
-  let period = "N/A";
+
+  const radius = planet.meanRadius
+    ? `${planet.meanRadius.toLocaleString()} km`
+    : "N/A";
+
+  const mass = planet.mass
+    ? `${planet.mass.massValue.toFixed(2)} × 10^${planet.mass.massExponent} kg`
+    : "N/A";
+
+  const density = planet.density
+    ? `${planet.density} g/cm³`
+    : "N/A";
+
+  let orbitalPeriod = "N/A";
   if (planet.sideralOrbit) {
-    period = planet.sideralOrbit < 365 ? `${planet.sideralOrbit.toFixed(1)} days` : `${(planet.sideralOrbit / 365.25).toFixed(1)} years`;
+    orbitalPeriod =
+      planet.sideralOrbit < 365
+        ? `${planet.sideralOrbit.toFixed(1)} days`
+        : `${(planet.sideralOrbit / 365.25).toFixed(1)} years`;
   }
-  
-  let rotation = "N/A";
+
+  let rotationPeriod = "N/A";
   if (planet.sideralRotation) {
-    const absH = Math.abs(planet.sideralRotation);
-    rotation = absH >= 24 ? `${(absH / 24).toFixed(1)} days` : `${absH.toFixed(2)} hours`;
+    const hours = Math.abs(planet.sideralRotation);
+
+    rotationPeriod =
+      hours >= 24
+        ? `${(hours / 24).toFixed(1)} days`
+        : `${hours.toFixed(2)} hours`;
   }
-  
-  let moons = planet.moons ? planet.moons.length : 0;
-  let gravity = planet.gravity ? `${planet.gravity} m/s²` : "N/A";
-  let discoverer = planet.discoveredBy || "Known since antiquity";
-  let discoveryDate = planet.discoveryDate || "Ancient";
-  let volume = planet.vol ? `${planet.vol.volValue.toFixed(2)} × 10^${planet.vol.volExponent} km³` : "N/A";
-  let perihelion = planet.perihelion ? `${(planet.perihelion / 1e6).toFixed(1)}M km` : "N/A";
-  let aphelion = planet.aphelion ? `${(planet.aphelion / 1e6).toFixed(1)}M km` : "N/A";
-  let eccentricity = planet.eccentricity !== null && planet.eccentricity !== undefined ? planet.eccentricity : "N/A";
-  let inclination = planet.inclination !== null && planet.inclination !== undefined ? `${planet.inclination.toFixed(2)}°` : "N/A";
-  let axialTilt = planet.axialTilt !== null && planet.axialTilt !== undefined ? `${planet.axialTilt.toFixed(2)}°` : "N/A";
-  let temp = planet.avgTemp !== null && planet.avgTemp !== undefined ? `${(planet.avgTemp - 273.15).toFixed(0)}°C` : "N/A";
-  let escapeV = planet.escape ? `${(planet.escape / 1000).toFixed(1)} km/s` : "N/A";
-  let desc = planet.description || `${planet.englishName} is a ${ui.type.toLowerCase()} in our solar system.`;
+
+  const moons = planet.moons?.length || 0;
+
+  const gravity = planet.gravity
+    ? `${planet.gravity} m/s²`
+    : "N/A";
+
+  const discoverer = planet.discoveredBy || "Known since antiquity";
+  const discoveryDate = planet.discoveryDate || "Ancient";
+
+  const volume = planet.vol
+    ? `${planet.vol.volValue.toFixed(2)} × 10^${planet.vol.volExponent} km³`
+    : "N/A";
+
+  const perihelion = planet.perihelion
+    ? `${(planet.perihelion / 1e6).toFixed(1)}M km`
+    : "N/A";
+
+  const aphelion = planet.aphelion
+    ? `${(planet.aphelion / 1e6).toFixed(1)}M km`
+    : "N/A";
+
+  const eccentricity =
+    planet.eccentricity !== null && planet.eccentricity !== undefined
+      ? planet.eccentricity
+      : "N/A";
+
+  const inclination =
+    planet.inclination !== null && planet.inclination !== undefined
+      ? `${planet.inclination.toFixed(2)}°`
+      : "N/A";
+
+  const axialTilt =
+    planet.axialTilt !== null && planet.axialTilt !== undefined
+      ? `${planet.axialTilt.toFixed(2)}°`
+      : "N/A";
+
+  const temperature =
+    planet.avgTemp !== null && planet.avgTemp !== undefined
+      ? `${(planet.avgTemp - 273.15).toFixed(0)}°C`
+      : "N/A";
+
+  const escapeVelocity = planet.escape
+    ? `${(planet.escape / 1000).toFixed(1)} km/s`
+    : "N/A";
+
+  const description =
+    planet.description ||
+    `${planet.englishName} is a ${ui.type.toLowerCase()} in our solar system.`;
 
   const container = document.getElementById("planet-detail-container");
-  if (container) {
-    container.innerHTML = `
-      <div class="xl:col-span-2 bg-slate-800/50 border border-slate-700 rounded-xl md:rounded-2xl p-4 md:p-6 lg:p-8">
-        <div class="flex flex-col xl:flex-row xl:items-start space-y-4 xl:space-y-0">
-          <div class="relative h-48 w-48 md:h-64 md:w-64 shrink-0 mx-auto xl:mr-6">
-            <img class="w-full h-full object-contain" src="./assets/images/${key}.png" onerror="this.src='./assets/images/placeholder.webp'" alt="${planet.englishName}" />
-          </div>
-          <div class="flex-1">
-            <div class="flex items-center justify-between mb-3 md:mb-4">
-              <h3 class="text-2xl md:text-3xl font-space font-bold">${planet.englishName}</h3>
-              <button class="w-10 h-10 bg-slate-700 rounded-lg hover:bg-slate-600 transition-colors">
-                <i class="far fa-heart"></i>
-              </button>
-            </div>
-            <p class="text-slate-300 mb-4 md:mb-6 leading-relaxed text-sm md:text-base">${desc}</p>
-          </div>
+
+  if (!container) return;
+
+  container.innerHTML = `
+    <div class="xl:col-span-2 bg-slate-800/50 border border-slate-700 rounded-xl md:rounded-2xl p-4 md:p-6 lg:p-8">
+      <div class="flex flex-col xl:flex-row xl:items-start space-y-4 xl:space-y-0">
+        <div class="relative h-48 w-48 md:h-64 md:w-64 shrink-0 mx-auto xl:mr-6">
+          <img
+            class="w-full h-full object-contain"
+            src="./assets/images/${key}.png"
+            onerror="this.src='./assets/images/placeholder.webp'"
+            alt="${planet.englishName}"
+          />
         </div>
-        <div class="grid grid-cols-2 gap-2 md:gap-4 mt-4">
-          <div class="bg-slate-900/50 rounded-lg p-3 md:p-4">
-            <p class="text-xs text-slate-400 mb-1 flex items-center gap-1"><i class="fas fa-ruler text-xs"></i><span class="text-xs">Semimajor Axis</span></p>
-            <p class="text-sm md:text-lg font-semibold">${dist}</p>
+
+        <div class="flex-1">
+          <div class="flex items-center justify-between mb-3 md:mb-4">
+            <h3 class="text-2xl md:text-3xl font-space font-bold">
+              ${planet.englishName}
+            </h3>
+
+            <button class="w-10 h-10 bg-slate-700 rounded-lg hover:bg-slate-600 transition-colors">
+              <i class="far fa-heart"></i>
+            </button>
           </div>
-          <div class="bg-slate-900/50 rounded-lg p-4">
-            <p class="text-xs text-slate-400 mb-1 flex items-center gap-1"><i class="fas fa-circle"></i> Mean Radius</p>
-            <p class="text-lg font-semibold">${radius}</p>
+
+          <p class="text-slate-300 mb-4 md:mb-6 leading-relaxed text-sm md:text-base">
+            ${description}
+          </p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2 md:gap-4 mt-4">
+        <div class="bg-slate-900/50 rounded-lg p-3 md:p-4">
+          <p class="text-xs text-slate-400 mb-1 flex items-center gap-1">
+            <i class="fas fa-ruler text-xs"></i>
+            <span>Semimajor Axis</span>
+          </p>
+          <p class="text-sm md:text-lg font-semibold">${distance}</p>
+        </div>
+
+        <div class="bg-slate-900/50 rounded-lg p-4">
+          <p class="text-xs text-slate-400 mb-1 flex items-center gap-1">
+            <i class="fas fa-circle"></i> Mean Radius
+          </p>
+          <p class="text-lg font-semibold">${radius}</p>
+        </div>
+
+        <div class="bg-slate-900/50 rounded-lg p-4">
+          <p class="text-xs text-slate-400 mb-1 flex items-center gap-1">
+            <i class="fas fa-weight"></i> Mass
+          </p>
+          <p class="text-lg font-semibold">${mass}</p>
+        </div>
+
+        <div class="bg-slate-900/50 rounded-lg p-4">
+          <p class="text-xs text-slate-400 mb-1 flex items-center gap-1">
+            <i class="fas fa-compress"></i> Density
+          </p>
+          <p class="text-lg font-semibold">${density}</p>
+        </div>
+
+        <div class="bg-slate-900/50 rounded-lg p-4">
+          <p class="text-xs text-slate-400 mb-1 flex items-center gap-1">
+            <i class="fas fa-sync-alt"></i> Orbital Period
+          </p>
+          <p class="text-lg font-semibold">${orbitalPeriod}</p>
+        </div>
+
+        <div class="bg-slate-900/50 rounded-lg p-4">
+          <p class="text-xs text-slate-400 mb-1 flex items-center gap-1">
+            <i class="fas fa-redo"></i> Rotation Period
+          </p>
+          <p class="text-lg font-semibold">${rotationPeriod}</p>
+        </div>
+
+        <div class="bg-slate-900/50 rounded-lg p-4">
+          <p class="text-xs text-slate-400 mb-1 flex items-center gap-1">
+            <i class="fas fa-moon"></i> Moons
+          </p>
+          <p class="text-lg font-semibold">${moons}</p>
+        </div>
+
+        <div class="bg-slate-900/50 rounded-lg p-4">
+          <p class="text-xs text-slate-400 mb-1 flex items-center gap-1">
+            <i class="fas fa-arrows-alt-v"></i> Gravity
+          </p>
+          <p class="text-lg font-semibold">${gravity}</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="space-y-6">
+      <div class="bg-slate-800/50 border border-slate-700 rounded-2xl p-6">
+        <h4 class="font-semibold mb-4 flex items-center">
+          <i class="fas fa-user-astronaut text-purple-400 mr-2"></i>
+          Discovery Info
+        </h4>
+
+        <div class="space-y-3 text-sm">
+          <div class="flex justify-between items-center py-2 border-b border-slate-700">
+            <span class="text-slate-400">Discovered By</span>
+            <span class="font-semibold text-right">${discoverer}</span>
           </div>
-          <div class="bg-slate-900/50 rounded-lg p-4">
-            <p class="text-xs text-slate-400 mb-1 flex items-center gap-1"><i class="fas fa-weight"></i> Mass</p>
-            <p class="text-lg font-semibold">${mass}</p>
+
+          <div class="flex justify-between items-center py-2 border-b border-slate-700">
+            <span class="text-slate-400">Discovery Date</span>
+            <span class="font-semibold">${discoveryDate}</span>
           </div>
-          <div class="bg-slate-900/50 rounded-lg p-4">
-            <p class="text-xs text-slate-400 mb-1 flex items-center gap-1"><i class="fas fa-compress"></i> Density</p>
-            <p class="text-lg font-semibold">${density}</p>
+
+          <div class="flex justify-between items-center py-2 border-b border-slate-700">
+            <span class="text-slate-400">Body Type</span>
+            <span class="font-semibold">${ui.type}</span>
           </div>
-          <div class="bg-slate-900/50 rounded-lg p-4">
-            <p class="text-xs text-slate-400 mb-1 flex items-center gap-1"><i class="fas fa-sync-alt"></i> Orbital Period</p>
-            <p class="text-lg font-semibold">${period}</p>
-          </div>
-          <div class="bg-slate-900/50 rounded-lg p-4">
-            <p class="text-xs text-slate-400 mb-1 flex items-center gap-1"><i class="fas fa-redo"></i> Rotation Period</p>
-            <p class="text-lg font-semibold">${rotation}</p>
-          </div>
-          <div class="bg-slate-900/50 rounded-lg p-4">
-            <p class="text-xs text-slate-400 mb-1 flex items-center gap-1"><i class="fas fa-moon"></i> Moons</p>
-            <p class="text-lg font-semibold">${moons}</p>
-          </div>
-          <div class="bg-slate-900/50 rounded-lg p-4">
-            <p class="text-xs text-slate-400 mb-1 flex items-center gap-1"><i class="fas fa-arrows-alt-v"></i> Gravity</p>
-            <p class="text-lg font-semibold">${gravity}</p>
+
+          <div class="flex justify-between items-center py-2">
+            <span class="text-slate-400">Volume</span>
+            <span class="font-semibold">${volume}</span>
           </div>
         </div>
       </div>
-      <div class="space-y-6">
-        <div class="bg-slate-800/50 border border-slate-700 rounded-2xl p-6">
-          <h4 class="font-semibold mb-4 flex items-center"><i class="fas fa-user-astronaut text-purple-400 mr-2"></i> Discovery Info</h4>
-          <div class="space-y-3 text-sm">
-            <div class="flex justify-between items-center py-2 border-b border-slate-700"><span class="text-slate-400">Discovered By</span><span class="font-semibold text-right">${discoverer}</span></div>
-            <div class="flex justify-between items-center py-2 border-b border-slate-700"><span class="text-slate-400">Discovery Date</span><span class="font-semibold">${discoveryDate}</span></div>
-            <div class="flex justify-between items-center py-2 border-b border-slate-700"><span class="text-slate-400">Body Type</span><span class="font-semibold">${ui.type}</span></div>
-            <div class="flex justify-between items-center py-2"><span class="text-slate-400">Volume</span><span class="font-semibold">${volume}</span></div>
+
+      <div class="bg-slate-800/50 border border-slate-700 rounded-2xl p-6">
+        <h4 class="font-semibold mb-4 flex items-center">
+          <i class="fas fa-lightbulb text-yellow-400 mr-2"></i>
+          Quick Facts
+        </h4>
+
+        <ul class="space-y-3 text-sm">
+          <li class="flex items-start">
+            <i class="fas fa-check text-green-400 mt-1 mr-2"></i>
+            <span class="text-slate-300">Type: ${ui.type}</span>
+          </li>
+
+          <li class="flex items-start">
+            <i class="fas fa-check text-green-400 mt-1 mr-2"></i>
+            <span class="text-slate-300">Surface gravity: ${gravity}</span>
+          </li>
+
+          <li class="flex items-start">
+            <i class="fas fa-check text-green-400 mt-1 mr-2"></i>
+            <span class="text-slate-300">Density: ${density}</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="bg-slate-800/50 border border-slate-700 rounded-2xl p-6">
+        <h4 class="font-semibold mb-4 flex items-center">
+          <i class="fas fa-satellite text-blue-400 mr-2"></i>
+          Orbital Characteristics
+        </h4>
+
+        <div class="space-y-3 text-sm">
+          <div class="flex justify-between items-center py-2 border-b border-slate-700">
+            <span class="text-slate-400">Perihelion</span>
+            <span class="font-semibold">${perihelion}</span>
           </div>
-        </div>
-        <div class="bg-slate-800/50 border border-slate-700 rounded-2xl p-6">
-          <h4 class="font-semibold mb-4 flex items-center"><i class="fas fa-lightbulb text-yellow-400 mr-2"></i> Quick Facts</h4>
-          <ul class="space-y-3 text-sm">
-            <li class="flex items-start"><i class="fas fa-check text-green-400 mt-1 mr-2"></i><span class="text-slate-300">Type: ${ui.type}</span></li>
-            <li class="flex items-start"><i class="fas fa-check text-green-400 mt-1 mr-2"></i><span class="text-slate-300">Surface gravity: ${gravity}</span></li>
-            <li class="flex items-start"><i class="fas fa-check text-green-400 mt-1 mr-2"></i><span class="text-slate-300">Density: ${density}</span></li>
-          </ul>
-        </div>
-        <div class="bg-slate-800/50 border border-slate-700 rounded-2xl p-6">
-          <h4 class="font-semibold mb-4 flex items-center"><i class="fas fa-satellite text-blue-400 mr-2"></i> Orbital Characteristics</h4>
-          <div class="space-y-3 text-sm">
-            <div class="flex justify-between items-center py-2 border-b border-slate-700"><span class="text-slate-400">Perihelion</span><span class="font-semibold">${perihelion}</span></div>
-            <div class="flex justify-between items-center py-2 border-b border-slate-700"><span class="text-slate-400">Aphelion</span><span class="font-semibold">${aphelion}</span></div>
-            <div class="flex justify-between items-center py-2 border-b border-slate-700"><span class="text-slate-400">Eccentricity</span><span class="font-semibold">${eccentricity}</span></div>
-            <div class="flex justify-between items-center py-2 border-b border-slate-700"><span class="text-slate-400">Inclination</span><span class="font-semibold">${inclination}</span></div>
-            <div class="flex justify-between items-center py-2 border-b border-slate-700"><span class="text-slate-400">Axial Tilt</span><span class="font-semibold">${axialTilt}</span></div>
-            <div class="flex justify-between items-center py-2 border-b border-slate-700"><span class="text-slate-400">Avg Temp</span><span class="font-semibold">${temp}</span></div>
-            <div class="flex justify-between items-center py-2"><span class="text-slate-400">Escape Velocity</span><span class="font-semibold">${escapeV}</span></div>
+
+          <div class="flex justify-between items-center py-2 border-b border-slate-700">
+            <span class="text-slate-400">Aphelion</span>
+            <span class="font-semibold">${aphelion}</span>
+          </div>
+
+          <div class="flex justify-between items-center py-2 border-b border-slate-700">
+            <span class="text-slate-400">Eccentricity</span>
+            <span class="font-semibold">${eccentricity}</span>
+          </div>
+
+          <div class="flex justify-between items-center py-2 border-b border-slate-700">
+            <span class="text-slate-400">Inclination</span>
+            <span class="font-semibold">${inclination}</span>
+          </div>
+
+          <div class="flex justify-between items-center py-2 border-b border-slate-700">
+            <span class="text-slate-400">Axial Tilt</span>
+            <span class="font-semibold">${axialTilt}</span>
+          </div>
+
+          <div class="flex justify-between items-center py-2 border-b border-slate-700">
+            <span class="text-slate-400">Avg Temp</span>
+            <span class="font-semibold">${temperature}</span>
+          </div>
+
+          <div class="flex justify-between items-center py-2">
+            <span class="text-slate-400">Escape Velocity</span>
+            <span class="font-semibold">${escapeVelocity}</span>
           </div>
         </div>
       </div>
-    `;
-  }
+    </div>
+  `
 }
 
 export function fetchLaunches() {
